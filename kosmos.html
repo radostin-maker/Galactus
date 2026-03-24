@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Изследваме Космоса!</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%;
+  overflow:hidden;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(180deg, #00001a 0%, #060318 40%, #0d0528 70%, #1a0a30 100%);
+}
+
+/* Звезди SVG */
+#sky {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index:0;
+}
+
+/* ЛУНА — position:fixed, max-height за да не покрива екрана */
+#moon {
+  position:fixed;
+  bottom:-20vh; left:50%;
+  transform:translateX(-50%);
+  width:140vw;
+  height:70vw;
+  max-height:60vh;
+  border-radius:50% 50% 0 0;
+  background:radial-gradient(ellipse at 30% 30%, #f0e8c0, #c8b878 40%, #a89040 70%, #8a7030);
+  z-index:3;
+  box-shadow:inset 0 20px 60px rgba(0,0,0,0.4), 0 -10px 40px rgba(200,180,100,0.3);
+}
+.crater {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #c8b060, #9a7828);
+  box-shadow:inset 2px 3px 8px rgba(0,0,0,0.5);
+}
+
+/* Астронавт */
+#astro {
+  position:fixed;
+  left:50%; bottom:28vh;
+  width:165px; z-index:10;
+  cursor:pointer;
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));
+  animation:bob 3.5s ease-in-out infinite;
+}
+#astro:hover { filter:drop-shadow(0 8px 30px rgba(100,180,255,0.7)); }
+@keyframes bob {
+  0%,100% { transform:translateX(-50%) translateY(0); }
+  50%      { transform:translateX(-50%) translateY(-12px); }
+}
+/* Име на космонавта */
+#astro-name {
+  position:fixed;
+  left:50%; bottom:27vh;
+  transform:translateX(70px);
+  z-index:11;
+  color:#fff;
+  font-size:15px; font-weight:bold;
+  text-shadow:0 0 10px rgba(100,180,255,0.9), 0 1px 4px rgba(0,0,0,0.9);
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+
+/* Балон */
+#bubble {
+  position:fixed;
+  left:50%; bottom:46vh;
+  transform:translateX(10px);
+  max-width:300px;
+  background:#ffffff;
+  border-radius:18px;
+  padding:14px 18px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+  font-size:15px; font-weight:bold;
+  color:#1a1a2e; line-height:1.5;
+  z-index:20; display:none;
+}
+#bubble.on { display:block; }
+#bubble::after {
+  content:''; position:absolute;
+  bottom:-13px; left:28px;
+  border:8px solid transparent;
+  border-top-color:#ffffff;
+}
+
+/* Заглавие */
+#ttl {
+  position:fixed;
+  top:20px; left:50%;
+  transform:translateX(-50%);
+  z-index:20;
+  font-size:clamp(18px,4vw,40px);
+  font-weight:bold; color:#ffffff;
+  text-shadow:0 0 20px rgba(160,120,255,0.9), 0 2px 8px rgba(0,0,0,0.9);
+  letter-spacing:2px; white-space:nowrap;
+}
+
+/* Навигационни бутони 2x2 */
+#nav {
+  position:fixed;
+  bottom:22vh; left:50%;
+  transform:translateX(-50%);
+  z-index:30;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:0 10px;
+}
+.nav-btn {
+  background:rgba(255,255,255,0.12);
+  border:2px solid rgba(255,255,255,0.5);
+  color:#ffffff; font-weight:bold; font-size:14px;
+  padding:10px 28px; border-radius:100px;
+  cursor:pointer; transition:all 0.2s;
+  white-space:nowrap;
+}
+.nav-btn:hover {
+  background:rgba(255,255,255,0.3);
+  border-color:#fff; transform:scale(1.05);
+}
+/* Навигационни бутони — малко по-нагоре */
+
+@keyframes tw { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.s1{animation:tw 2.2s ease-in-out infinite;}
+.s2{animation:tw 3.5s ease-in-out infinite 0.7s;}
+.s3{animation:tw 2.8s ease-in-out infinite 1.4s;}
+</style>
+</head>
+<body>
+
+<!-- НЕБЕ СЪС ЗВЕЗДИ -->
+<svg id="sky" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="gS" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#f5d080"/>
+      <stop offset="60%" stop-color="#c89040"/>
+      <stop offset="100%" stop-color="#a07020"/>
+    </radialGradient>
+    <radialGradient id="gR" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#f08060"/>
+      <stop offset="100%" stop-color="#c04020"/>
+    </radialGradient>
+    <radialGradient id="gB" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#80c0f0"/>
+      <stop offset="100%" stop-color="#2060b0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Планети -->
+  <ellipse cx="1240" cy="100" rx="44" ry="44" fill="url(#gS)"/>
+  <ellipse cx="1240" cy="100" rx="75" ry="14" fill="none" stroke="rgba(200,160,60,0.55)" stroke-width="11"/>
+  <circle cx="105" cy="235" r="18" fill="url(#gR)"/>
+  <circle cx="285" cy="148" r="25" fill="url(#gB)"/>
+
+  <!-- Малки звезди -->
+  <g fill="rgba(255,255,255,0.85)">
+    <circle class="s1" cx="80"   cy="40"  r="1"/>  <circle class="s2" cx="200"  cy="85"  r="1.2"/>
+    <circle class="s3" cx="360"  cy="28"  r="0.9"/><circle class="s1" cx="490"  cy="110" r="1"/>
+    <circle class="s2" cx="640"  cy="52"  r="1.2"/><circle class="s3" cx="760"  cy="20"  r="0.9"/>
+    <circle class="s1" cx="880"  cy="70"  r="1"/>  <circle class="s2" cx="990"  cy="38"  r="1.2"/>
+    <circle class="s3" cx="1100" cy="95"  r="0.9"/><circle class="s1" cx="1310" cy="55"  r="1"/>
+    <circle class="s2" cx="55"   cy="155" r="1.2"/><circle class="s3" cx="175"  cy="185" r="0.9"/>
+    <circle class="s1" cx="340"  cy="160" r="1"/>  <circle class="s2" cx="520"  cy="195" r="1.2"/>
+    <circle class="s3" cx="700"  cy="155" r="0.9"/><circle class="s1" cx="840"  cy="180" r="1"/>
+    <circle class="s2" cx="1020" cy="165" r="1.2"/><circle class="s3" cx="1160" cy="190" r="0.9"/>
+    <circle class="s1" cx="1320" cy="170" r="1"/>
+    <circle class="s3" cx="40"   cy="250" r="1"/>  <circle class="s1" cx="160"  cy="290" r="1.2"/>
+    <circle class="s2" cx="300"  cy="265" r="0.9"/><circle class="s3" cx="450"  cy="300" r="1"/>
+    <circle class="s1" cx="590"  cy="255" r="1.2"/><circle class="s2" cx="730"  cy="285" r="0.9"/>
+    <circle class="s3" cx="880"  cy="270" r="1"/>  <circle class="s1" cx="1040" cy="305" r="1.2"/>
+    <circle class="s2" cx="1190" cy="260" r="0.9"/><circle class="s3" cx="1370" cy="295" r="1"/>
+    <circle class="s1" cx="95"   cy="360" r="1.2"/><circle class="s2" cx="230"  cy="385" r="0.9"/>
+    <circle class="s3" cx="380"  cy="355" r="1"/>  <circle class="s1" cx="520"  cy="390" r="1.2"/>
+    <circle class="s2" cx="670"  cy="370" r="0.9"/><circle class="s3" cx="810"  cy="400" r="1"/>
+    <circle class="s1" cx="950"  cy="365" r="1.2"/><circle class="s2" cx="1110" cy="385" r="0.9"/>
+    <circle class="s3" cx="1260" cy="360" r="1"/>
+    <circle class="s2" cx="60"   cy="460" r="0.9"/><circle class="s3" cx="185"  cy="490" r="1"/>
+    <circle class="s1" cx="335"  cy="455" r="1.2"/><circle class="s2" cx="475"  cy="495" r="0.9"/>
+    <circle class="s3" cx="630"  cy="465" r="1"/>  <circle class="s1" cx="785"  cy="500" r="1.2"/>
+    <circle class="s2" cx="940"  cy="470" r="0.9"/><circle class="s3" cx="1095" cy="488" r="1"/>
+    <circle class="s1" cx="1250" cy="460" r="1.2"/>
+  </g>
+
+  <!-- Ярки звезди -->
+  <g fill="rgba(255,255,210,0.95)">
+    <circle class="s1" cx="150"  cy="65"  r="2"/>
+    <circle class="s2" cx="570"  cy="95"  r="2"/>
+    <circle class="s3" cx="1000" cy="80"  r="2"/>
+    <circle class="s1" cx="85"   cy="215" r="2"/>
+    <circle class="s2" cx="435"  cy="205" r="2"/>
+    <circle class="s3" cx="905"  cy="220" r="2"/>
+    <circle class="s1" cx="130"  cy="330" r="2"/>
+    <circle class="s2" cx="475"  cy="335" r="2"/>
+    <circle class="s3" cx="945"  cy="325" r="2"/>
+  </g>
+</svg>
+
+<div id="ttl">🚀 Да Изследваме Космоса!</div>
+
+<!-- ЛУНА -->
+<div id="moon">
+  <div class="crater" style="width:60px;height:26px;top:12%;left:15%"></div>
+  <div class="crater" style="width:90px;height:36px;top:6%;left:55%"></div>
+  <div class="crater" style="width:40px;height:18px;top:22%;left:72%"></div>
+  <div class="crater" style="width:50px;height:22px;top:18%;left:32%"></div>
+  <div class="crater" style="width:30px;height:14px;top:28%;left:82%"></div>
+  <div class="crater" style="width:70px;height:28px;top:30%;left:5%"></div>
+</div>
+
+<div id="bubble"></div>
+
+<!-- АСТРОНАВТ -->
+<svg id="astro" viewBox="0 0 140 220" xmlns="http://www.w3.org/2000/svg" onclick="next()">
+  <rect x="46" y="170" width="18" height="38" rx="8" fill="#c8d8f0"/>
+  <rect x="76" y="170" width="18" height="38" rx="8" fill="#c8d8f0"/>
+  <ellipse cx="55" cy="208" rx="16" ry="10" fill="#3a4a7a"/>
+  <ellipse cx="85" cy="208" rx="16" ry="10" fill="#3a4a7a"/>
+  <rect x="34" y="110" width="72" height="68" rx="18" fill="#dce8f8"/>
+  <rect x="55" y="125" width="30" height="20" rx="5" fill="#b0c8e8"/>
+  <circle cx="70" cy="145" r="4" fill="#5090d0"/>
+  <rect x="58" y="128" width="24" height="14" rx="4" fill="#2060b0" opacity="0.7"/>
+  <rect x="14" y="115" width="22" height="48" rx="10" fill="#c8d8f0"/>
+  <rect x="104" y="115" width="22" height="48" rx="10" fill="#c8d8f0"/>
+  <ellipse cx="25" cy="165" rx="14" ry="11" fill="#3a4a7a"/>
+  <ellipse cx="115" cy="165" rx="14" ry="11" fill="#3a4a7a"/>
+  <ellipse cx="70" cy="88" rx="46" ry="48" fill="#dce8f8"/>
+  <ellipse cx="70" cy="88" rx="32" ry="34" fill="#90c0f0" opacity="0.7"/>
+  <ellipse cx="58" cy="72" rx="10" ry="7" fill="white" opacity="0.4" transform="rotate(-15 58 72)"/>
+  <ellipse cx="70" cy="90" rx="22" ry="24" fill="#ffd8a0"/>
+  <ellipse cx="62" cy="86" rx="4" ry="4.5" fill="white"/>
+  <ellipse cx="78" cy="86" rx="4" ry="4.5" fill="white"/>
+  <circle cx="63" cy="87" r="2.5" fill="#4a3010"/>
+  <circle cx="79" cy="87" r="2.5" fill="#4a3010"/>
+  <circle cx="64" cy="86" r="1" fill="white"/>
+  <circle cx="80" cy="86" r="1" fill="white"/>
+  <path d="M58 81 Q62 79 66 81" stroke="#7a5020" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M74 81 Q78 79 82 81" stroke="#7a5020" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M62 97 Q70 104 78 97" stroke="#c06040" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="58" cy="96" rx="5" ry="3.5" fill="#f0a080" opacity="0.5"/>
+  <ellipse cx="82" cy="96" rx="5" ry="3.5" fill="#f0a080" opacity="0.5"/>
+  <rect x="30" y="108" width="80" height="14" rx="6" fill="#b0c0d8"/>
+  <rect x="85" y="115" width="24" height="45" rx="8" fill="#b0c8e8"/>
+  <circle cx="97" cy="138" r="5" fill="#5090d0"/>
+  <!-- Флаг вместо БГ текст -->
+  <line x1="25" y1="163" x2="25" y2="120" stroke="#8090a0" stroke-width="2"/>
+  <rect x="25" y="120" width="26" height="18" rx="2" fill="#ffffff"/>
+  <rect x="25" y="126" width="26" height="6" fill="#00966E"/>
+  <rect x="25" y="132" width="26" height="6" fill="#D62612"/>
+</svg>
+
+<!-- Име на космонавта -->
+<div id="astro-name">👨‍🚀 Иво</div>
+
+<!-- Навигационни бутони 2x2 -->
+<div id="nav">
+  <button class="nav-btn">📖 Упътване</button>
+  <button class="nav-btn">🎓 Научи</button>
+  <button class="nav-btn">🎮 Играй</button>
+  <button class="nav-btn">✏️ Тестове</button>
+</div>
+
+<script>
+var F=[
+  ["Слънцето е огромна звезда! Вътре могат да се наредят над 1 милион Земи! ☀️",
+   "Светлината от Слънцето пътува до Земята за само 8 минути! 🌟",
+   "Слънцето е на 150 милиона километра от нас — толкова далеч, но толкова топло!"],
+  ["Луната е на около 384 000 км от Земята — нашият небесен съсед! 🌙",
+   "На Луната няма въздух. Там е напълно тихо — звукът не се разпространява!",
+   "Нийл Армстронг е първият човек, стъпил на Луната — през 1969 година! 👨‍🚀"],
+  ["Земята се върти около себе си за 24 часа — точно колкото е един ден! 🌍",
+   "Земята обикаля Слънцето за 365 дни — точно колкото е една година!",
+   "От Космоса Земята изглежда синя, защото 70% от нея е покрита с вода! 💧"],
+  ["Звездите са огромни топки от горещ газ, като Слънцето! Изглеждат малки, защото са много далеч. ✨",
+   "Нощем виждаме хиляди звезди, но те са милиарди! 🔭",
+   "Звездите образуват съзвездия — фигури в небето като Орион и Голямата мечка!"],
+  ["Ракетите достигат 28 000 км/ч, за да излязат в орбита! 🚀",
+   "Ракетата се бори с гравитацията на Земята — затова трябва толкова голяма сила!",
+   "Ракетното гориво изгаря и създава мощна струя газ, която избутва ракетата нагоре!"],
+  ["В Слънчевата система има 8 планети! Земята е третата от Слънцето. 🪐",
+   "Юпитер е най-голямата планета — вътре се събират 1300 Земи!",
+   "Сатурн има красиви пръстени от лед и камъни, въртящи се около него. 💫"]
+];
+var top=-1,fi=0,tmr=null;
+function say(t){fi=(t===top)?(fi+1)%F[t].length:0;top=t;pop(F[t][fi]);}
+function next(){if(top===-1){pop("Здравей! Аз съм Космонавт Иво! 👋 Натисни бутон за тайни на Космоса! 🚀");return;}fi=(fi+1)%F[top].length;pop(F[top][fi]);}
+function pop(txt){var b=document.getElementById('bubble');b.textContent=txt;b.className='on';if(tmr)clearTimeout(tmr);tmr=setTimeout(function(){b.className='';},6500);}
+function star(){
+  var e=document.createElement('div');
+  e.style.cssText='position:fixed;pointer-events:none;z-index:5;width:2px;height:2px;background:#fff;border-radius:50%;';
+  var sx=Math.random()*window.innerWidth*0.8,sy=Math.random()*window.innerHeight*0.4;
+  e.style.left=sx+'px';e.style.top=sy+'px';
+  document.body.appendChild(e);
+  var d=180+Math.random()*200,a=(30+Math.random()*25)*Math.PI/180;
+  if(e.animate){e.animate([
+    {left:sx+'px',top:sy+'px',opacity:1,height:'2px'},
+    {left:(sx+Math.cos(a)*d*.4)+'px',top:(sy+Math.sin(a)*d*.4)+'px',opacity:1,height:'22px'},
+    {left:(sx+Math.cos(a)*d)+'px',top:(sy+Math.sin(a)*d)+'px',opacity:0,height:'1px'}
+  ],{duration:700,easing:'ease-in'}).onfinish=function(){e.remove();};}else{e.remove();}
+}
+setInterval(star,3200);
+setTimeout(function(){pop("Здравей! Аз съм Космонавт Иво! 👋 Натисни бутон за тайни на Космоса! 🚀");},600);
+</script>
+</body>
+</html>
