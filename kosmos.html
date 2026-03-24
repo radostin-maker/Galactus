@@ -44,8 +44,8 @@ html, body {
 /* Астронавт */
 #astro {
   position:fixed;
-  left:50%; bottom:28vh;
-  width:165px; z-index:10;
+  left:50%; bottom:22vh;
+  width:190px; z-index:10;
   cursor:pointer;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));
   animation:bob 3.5s ease-in-out infinite;
@@ -58,8 +58,6 @@ html, body {
 /* Име на космонавта */
 #astro-name {
   position:fixed;
-  left:50%; bottom:27vh;
-  transform:translateX(70px);
   z-index:11;
   color:#fff;
   font-size:15px; font-weight:bold;
@@ -105,7 +103,7 @@ html, body {
 /* Навигационни бутони 2x2 */
 #nav {
   position:fixed;
-  bottom:22vh; left:50%;
+  bottom:11vh; left:50%;
   transform:translateX(-50%);
   z-index:30;
   display:grid;
@@ -306,6 +304,19 @@ function star(){
 }
 setInterval(star,3200);
 setTimeout(function(){pop("Здравей! Аз съм Космонавт Иво! 👋 Натисни бутон за тайни на Космоса! 🚀");},600);
+
+// Позиционирай "Иво" точно над бутона "Научи"
+function positionName() {
+  var btns = document.querySelectorAll('.nav-btn');
+  var nauchiBtn = btns[1]; // "Научи" е вторият бутон
+  var name = document.getElementById('astro-name');
+  var r = nauchiBtn.getBoundingClientRect();
+  var nameW = name.offsetWidth;
+  name.style.left = (r.left + r.width/2 - nameW/2) + 'px';
+  name.style.top = (r.top - 28) + 'px';
+}
+window.addEventListener('load', positionName);
+window.addEventListener('resize', positionName);
 </script>
 </body>
 </html>
